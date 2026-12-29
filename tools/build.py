@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Builds the AccelSmith static site into ./site (HTML pages). Run: python3 build.py"""
-import os, html
+import html, json, os
 
 OUT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', 'public')
 DOMAIN = 'https://accelsmith.com'
@@ -8,9 +8,27 @@ NEWSLETTER = 'https://vividha-command-centre.vercel.app/subscribe'
 EMAIL = 'info@accelsmith.com'
 LEGAL = 'Vividha Enterprise Private Limited'
 ADDRESS = '390 S N Roy Road, Kolkata 700038'
+PHONE = '+91 93303 52283'  # phone and WhatsApp
+PHONE_DIGITS = '919330352283'
 
-NAV = [('index.html', 'Home'), ('services.html', 'Services'), ('how-we-work.html', 'How we work'),
-       ('insights.html', 'Insights'), ('about.html', 'About'), ('contact.html', 'Contact')]
+# Insights is left out until it has articles (AS-01). To restore it, add ('insights.html', 'Insights') here,
+# add it to the footer list and empty HIDDEN.
+HIDDEN = {'insights.html'}
+NAV = [('/', 'Home'), ('services.html', 'Services'), ('how-we-work.html', 'How we work'),
+       ('about.html', 'About'), ('contact.html', 'Contact')]
+
+# Structured data for the home page (ALL-05)
+ORG = {
+    '@context': 'https://schema.org', '@type': 'Organization', '@id': 'https://accelsmith.com/#org',
+    'name': 'AccelSmith', 'url': 'https://accelsmith.com/', 'logo': 'https://accelsmith.com/img/accelsmith-logo.webp',
+    'description': 'AI and automation consulting for growing businesses and large companies, in India and abroad.',
+    'email': 'info@accelsmith.com',
+    'address': {'@type': 'PostalAddress', 'streetAddress': '390 S N Roy Road', 'addressLocality': 'Kolkata',
+                'postalCode': '700038', 'addressCountry': 'IN'},
+    'founder': {'@type': 'Person', 'name': 'Amit Chakraborty', 'sameAs': 'https://linkedin.com/in/amitchcal'},
+    'parentOrganization': {'@type': 'Organization', '@id': 'https://vividhaenterprise.com/#org',
+                           'name': 'Vividha Enterprise Private Limited', 'url': 'https://vividhaenterprise.com/'},
+}
 
 ICON = {
  'auto': '<svg viewBox="0 0 24 24"><circle cx="6" cy="6" r="2.4"/><circle cx="18" cy="12" r="2.4"/><circle cx="6" cy="18" r="2.4"/><path d="M8.2 7l7.6 3.8M8.2 17l7.6-3.8"/></svg>',
@@ -35,6 +53,11 @@ def head(page, title, desc, extra=''):
 <meta property="og:title" content="{esc(title)}">
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{DOMAIN}/{'' if page == 'index.html' else page}">
+<meta property="og:image" content="{DOMAIN}/img/share.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="AccelSmith: free AI audit for your business">
+<meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
 <link rel="stylesheet" href="styles.css">
@@ -46,9 +69,9 @@ def head(page, title, desc, extra=''):
 
 def header(page):
     cur = ' aria-current="page"'
-    links = ''.join('<a href="%s"%s>%s</a>' % (h, cur if h == page else '', t) for h, t in NAV)
+    links = ''.join('<a href="%s"%s>%s</a>' % (h, cur if h == ('/' if page == 'index.html' else page) else '', t) for h, t in NAV)
     return f'''<header class="top"><div class="wrap in">
-  <a class="brand" href="index.html" aria-label="AccelSmith home"><img src="img/accelsmith-mark.webp" alt="" width="51" height="44"><span><b>AccelSmith</b><small>the tech forge</small></span></a>
+  <a class="brand" href="/" aria-label="AccelSmith home"><img src="img/accelsmith-mark.webp" alt="" width="51" height="44"><span><b>AccelSmith</b><small>the tech forge</small></span></a>
   <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="nav"><span></span></button>
   <nav class="main" id="nav" aria-label="Main">{links}<a class="btn" href="free-ai-audit.html">Free AI audit</a></nav>
 </div></header>
@@ -61,7 +84,7 @@ def footer():
   <div class="cols">
     <div><img class="logo" src="img/accelsmith-logo.webp" alt="AccelSmith, the tech forge" width="210" height="85">
       <p class="about">AI and automation consulting for growing businesses and large companies, in India and abroad.</p></div>
-    <div><h4>Pages</h4><ul><li><a href="services.html">Services</a></li><li><a href="how-we-work.html">How we work</a></li><li><a href="free-ai-audit.html">Free AI audit</a></li><li><a href="insights.html">Insights</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><h4>Pages</h4><ul><li><a href="services.html">Services</a></li><li><a href="how-we-work.html">How we work</a></li><li><a href="free-ai-audit.html">Free AI audit</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
     <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
     <div><h4>Stay in touch</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{NEWSLETTER}" target="_blank" rel="noopener">Newsletter sign-up</a></li></ul>
       <p class="sis" style="margin-top:22px">Our training brand: <a href="https://accelpro.academy" target="_blank" rel="noopener">AccelPro Academy</a></p></div>
@@ -94,9 +117,7 @@ def write(name, content):
 
 # ------------------------------------------------------------------ HOME
 def home():
-    ld = ('<script type="application/ld+json">{"@context":"https://schema.org","@type":"Organization","name":"AccelSmith",'
-          '"url":"' + DOMAIN + '","email":"' + EMAIL + '","description":"AI and automation consulting for businesses.",'
-          '"parentOrganization":{"@type":"Organization","name":"' + LEGAL + '"}}</script>\n')
+    ld = '<script type="application/ld+json">\n' + json.dumps(ORG, ensure_ascii=False, indent=2) + '\n</script>\n'
     lanes_l = [('New request arrives', 40), ('Copy into a sheet', 115), ('Chase an approval', 190), ('Send the update', 265)]
     lanes_r = ['Sorted and logged', 'Record updated', 'Approval routed', 'Update sent']
     svg = ['<svg viewBox="0 0 460 305" role="img" aria-label="Example workflow: manual steps on the left pass through an AccelSmith system and come out as automated steps on the right">',
@@ -114,7 +135,7 @@ def home():
                '<image href="img/accelsmith-mark.webp" x="209" y="133" width="42" height="38"/></svg>')
     forge = ''.join(svg)
     marq = ''.join(f'<span>{t}</span>' for t in ['Process automation', 'AI agents', 'Build or buy advice', 'AI governance', 'Team training']) * 2
-    return head('index.html', 'AccelSmith | AI and automation consulting',
+    return head('index.html', 'AI and Automation Consulting in Kolkata | AccelSmith',
                 'We automate the work that slows your team down, and train your people to run it. AI and automation consulting from AccelSmith. Book a free AI audit.', ld) + header('index.html') + f'''
 <section class="hero dark grain">
   <canvas id="embers" aria-hidden="true"></canvas>
@@ -122,7 +143,7 @@ def home():
     <div>
       <span class="pill mono rv"><i></i>AI and automation consulting</span>
       <h1 class="rv d1">We automate the work that slows your team down. <span class="gtext">And train your people to run it.</span></h1>
-      <p class="lead rv d2">AccelSmith helps growing businesses and large companies move repeated work onto simple, safe systems. Your own people are trained to run them, so you do not depend on us.</p>
+      <p class="lead rv d2">AccelSmith, based in Kolkata, helps growing businesses and large companies move repeated work onto simple, safe systems. Your own people are trained to run them, so you do not depend on us.</p>
       <div class="btns rv d3"><a class="btn" href="free-ai-audit.html">Book a free AI audit <span class="arr">→</span></a><a class="btn ghost" href="services.html">See our services</a></div>
       <p class="note rv d3">The audit is free. No demos or build work start before a signed statement of work (SoW) and NDA.</p>
     </div>
@@ -189,7 +210,7 @@ def services():
     body += svc('training', '05', 'Team training, so you are not dependent on us',
         'We train your key people and the staff who will maintain the systems. After handover, your team can run them, adjust them and fix them.',
         '<h3>What we train</h3>' + ticks(['Key people, who decide how the systems are used', 'The staff who will maintain the systems', 'Handover notes for every system we build']))
-    return head('services.html', 'Services | AccelSmith',
+    return head('services.html', 'AI Automation and AI Agent Services | AccelSmith',
                 'Business process automation, AI agents for repeated tasks, build-versus-buy advice, AI governance and safe use, and team training from AccelSmith.') + header('services.html') + \
         phead('Services', 'Five services. One aim: less manual work for your team.',
               'We automate the work, advise on how to do it safely, and train your people so the systems stay in your hands.') + \
@@ -205,7 +226,7 @@ def how():
       ('What happens after handover?', 'Your trained staff run the systems. You can add an optional support package if you want continued support from us.'),
     ]
     faqh = ''.join(f'<details><summary>{q}<i></i></summary><p>{a}</p></details>' for q, a in faq)
-    return head('how-we-work.html', 'How we work | AccelSmith',
+    return head('how-we-work.html', 'How We Work: Audit, Training, Build, Handover | AccelSmith',
                 'Four steps: a free AI audit, training, a proposal and build, then handover on your own infrastructure. No demos or build work before a signed SoW and NDA.') + header('how-we-work.html') + \
         phead('How we work', 'Four steps, from audit to handover.', 'A clear order of work. Nothing is built until you sign off.') + f'''
 <section class="sec alt grain" style="padding-top:70px"><div class="wrap"><div class="flow">
@@ -234,7 +255,7 @@ def audit():
     size = opts(['1 to 10 people', '11 to 50 people', '51 to 200 people', '201 to 1,000 people', 'More than 1,000 people'])
     sens = opts(['Mostly public or low-risk data', 'Internal business data', 'Personal data about customers or staff', 'Regulated or highly confidential data', 'Not sure'])
     when = opts(['Within 1 month', 'In 1 to 3 months', 'In 3 to 6 months', 'More than 6 months away', 'Just exploring'])
-    return head('free-ai-audit.html', 'Free AI audit | AccelSmith',
+    return head('free-ai-audit.html', 'Free AI Audit for Your Business | AccelSmith',
                 'Book a free AI audit. Complete a short questionnaire about your business, your three most time-consuming processes and your tools. We review it and reply.') + header('free-ai-audit.html') + \
         phead('Free AI audit', 'Tell us where your team’s time goes.', 'Complete the questionnaire below. We review your answers and reply to the email address you give.') + f'''
 <section class="sec alt grain" style="padding-top:70px"><div class="wrap auditgrid">
@@ -283,7 +304,7 @@ def insights():
 
 # ------------------------------------------------------------------ ABOUT
 def about():
-    return head('about.html', 'About | AccelSmith',
+    return head('about.html', 'About AccelSmith and Founder Amit Chakraborty',
                 'AccelSmith is the AI and automation consulting arm of Vividha Enterprise Private Limited, founded by Amit Chakraborty.') + header('about.html') + \
         phead('About', 'About AccelSmith', f'AccelSmith is the AI and automation consulting arm of {LEGAL}. We serve small and mid-size businesses and large companies, in India and abroad.') + f'''
 <section class="sec alt grain" style="padding-top:70px"><div class="wrap aboutgrid">
@@ -303,12 +324,14 @@ def about():
 
 # ------------------------------------------------------------------ CONTACT
 def contact():
-    return head('contact.html', 'Contact | AccelSmith', 'Contact AccelSmith by email, or start with the free AI audit questionnaire.') + header('contact.html') + \
+    return head('contact.html', 'Contact AccelSmith | AI and Automation Consulting', 'Contact AccelSmith in Kolkata by phone, WhatsApp or email, or start with the free AI audit questionnaire.') + header('contact.html') + \
         phead('Contact', 'Contact us', 'The quickest way to start is the free AI audit. You can also write to us.') + f'''
 <section class="sec alt grain" style="padding-top:70px"><div class="wrap">
   <div class="contactgrid">
     <div class="cbox rv"><span class="label">Email</span><h2>Write to us</h2><p>For general questions and for anything the audit form does not cover.</p><a class="mail" href="mailto:{EMAIL}">{EMAIL}</a></div>
     <div class="cbox rv d1"><span class="label">Free AI audit</span><h2>Start with the questionnaire</h2><p>Tell us about your company and your three most time-consuming processes.</p><a class="btn" href="free-ai-audit.html">Go to the audit form <span class="arr">→</span></a></div>
+    <div class="cbox rv"><span class="label">Phone and WhatsApp</span><h2>Call or message us</h2><p><a class="mail" href="tel:+{PHONE_DIGITS}">{PHONE}</a></p><a class="btn ghost" href="https://wa.me/{PHONE_DIGITS}?text=Hello%20AccelSmith" target="_blank" rel="noopener">Message on WhatsApp <span class="arr">→</span></a></div>
+    <div class="cbox rv d1"><span class="label">Address</span><h2>Our address</h2><address style="font-style:normal;opacity:.82">{LEGAL}<br>390 S N Roy Road<br>Kolkata 700038, India</address></div>
   </div>
   <p class="rv" style="margin-top:34px;opacity:.7">AccelSmith is a brand of {LEGAL}.</p>
 </div></section>
@@ -360,6 +383,6 @@ for n, fn in pages.items(): write(n, fn())
 
 # sitemap + robots
 write('sitemap.xml', '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' +
-      ''.join(f'<url><loc>{DOMAIN}/{"" if n == "index.html" else n}</loc></url>\n' for n in pages) + '</urlset>\n')
+      ''.join(f'<url><loc>{DOMAIN}/{"" if n == "index.html" else n}</loc></url>\n' for n in pages if n not in HIDDEN) + '</urlset>\n')
 write('robots.txt', f'User-agent: *\nAllow: /\nSitemap: {DOMAIN}/sitemap.xml\n')
 print('built', len(pages), 'pages')
