@@ -61,7 +61,7 @@ def head(page, title, desc, extra=''):
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" type="image/png" href="img/favicon.png">
 <link rel="apple-touch-icon" href="img/apple-touch-icon.png">
-<link rel="stylesheet" href="styles.css">
+<link rel="stylesheet" href="styles.css?v=2">
 <script>document.documentElement.classList.remove('nojs')</script>
 {extra}</head>
 <body>
@@ -86,9 +86,9 @@ def footer():
   <div class="cols">
     <div><img class="logo" src="img/accelsmith-logo.webp" alt="AccelSmith, the tech forge" width="210" height="85">
       <p class="about">AI and automation consulting for growing businesses and large companies, in India and abroad.</p></div>
-    <div><h4>Pages</h4><ul><li><a href="services.html">Services</a></li><li><a href="how-we-work.html">How we work</a></li><li><a href="free-ai-audit.html">Free AI audit</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
-    <div><h4>Legal</h4><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
-    <div><h4>Stay in touch</h4><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{NEWSLETTER}" target="_blank" rel="noopener">Newsletter sign-up</a></li></ul>
+    <div><div class="fh">Pages</div><ul><li><a href="services.html">Services</a></li><li><a href="how-we-work.html">How we work</a></li><li><a href="free-ai-audit.html">Free AI audit</a></li><li><a href="about.html">About</a></li><li><a href="contact.html">Contact</a></li></ul></div>
+    <div><div class="fh">Legal</div><ul><li><a href="privacy.html">Privacy policy</a></li><li><a href="terms.html">Terms</a></li></ul></div>
+    <div><div class="fh">Stay in touch</div><ul><li><a href="mailto:{EMAIL}">{EMAIL}</a></li><li><a href="{NEWSLETTER}" target="_blank" rel="noopener">Newsletter sign-up</a></li></ul>
       <p class="sis" style="margin-top:22px">Our training brand: <a href="https://accelpro.academy" target="_blank" rel="noopener">AccelPro Academy</a></p></div>
   </div>
   <div class="fine"><span>© 2026 {LEGAL}. AccelSmith is a brand of {LEGAL}.</span><span>the tech forge</span></div>
@@ -158,8 +158,8 @@ def home():
 <section class="sec alt grain"><div class="wrap">
   <div class="head rv"><span class="label">What we do</span><h2>Three ways we take work off your team</h2><p>We cover the full set of services on the <a class="lnk" href="services.html">services page</a>. These three are where most projects start.</p></div>
   <div class="cards">
-    <article class="card rv"><div class="ico">{ICON['auto']}</div><span class="k mono">01</span><h3>Business process automation</h3><p>Sales, HR, operations and training workflows, moved from email threads and spreadsheets onto systems that run the steps for you.</p><a class="more" href="services.html#automation">Read more <span>→</span></a></article>
-    <article class="card rv d1"><div class="ico">{ICON['agent']}</div><span class="k mono">02</span><h3>AI agents for repeated tasks</h3><p>Software agents that take on a task your team repeats every day, such as sorting requests or drafting replies. A person reviews what matters.</p><a class="more" href="services.html#agents">Read more <span>→</span></a></article>
+    <article class="card rv"><div class="ico">{ICON['auto']}</div><span class="k mono">01</span><h3>Business process automation</h3><p>Sales, HR, operations and training workflows, moved from email threads and spreadsheets onto systems that run the steps for you.</p><a class="more" href="business-process-automation.html">Read more <span>→</span></a></article>
+    <article class="card rv d1"><div class="ico">{ICON['agent']}</div><span class="k mono">02</span><h3>AI agents for repeated tasks</h3><p>Software agents that take on a task your team repeats every day, such as sorting requests or drafting replies. A person reviews what matters.</p><a class="more" href="ai-agents-for-small-business.html">Read more <span>→</span></a></article>
     <article class="card rv d2"><div class="ico">{ICON['train']}</div><span class="k mono">03</span><h3>Team training</h3><p>We train your key people and the staff who will maintain the systems. After handover, your team runs them.</p><a class="more" href="services.html#training">Read more <span>→</span></a></article>
   </div>
 </div></section>
@@ -233,7 +233,7 @@ def service_page(page, title, desc, h1, lead, blocks, steps_h, steps, faq, relat
 ''' for i, (h, p, right) in enumerate(blocks, 1))
     flow = ''.join(f'''  <div class="fstep rv"><div class="num">{i}</div><div><h3 style="margin-bottom:8px">{h}</h3><p>{p}</p></div></div>
 ''' for i, (h, p) in enumerate(steps, 1))
-    faqh = ''.join(f'<details><summary>{q}<i></i></summary><p>{a}</p></details>' for q, a in faq)
+    faqh = ''.join(f'<details><summary><h3>{q}</h3><i></i></summary><p>{a}</p></details>' for q, a in faq)
     links = ' · '.join(f'<a class="lnk" href="{u}">{t}</a>' for u, t in related)
     return head(page, title, desc) + header(page) + phead('Service', h1, lead) + f'''<section class="sec dark grain" style="padding-top:60px"><div class="wrap">{sections}</div></section>
 <section class="sec alt grain"><div class="wrap">

@@ -223,6 +223,7 @@ nav.main a.btn::after{display:none}
 .faq details{border-bottom:1.5px solid var(--line)}
 .faq details:first-child{border-top:1.5px solid var(--line)}
 .faq summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:20px;padding:24px 0;font:700 clamp(1.05rem,1.8vw,1.3rem)/1.25 var(--head);letter-spacing:-.01em}
+.faq summary h3{font:inherit;letter-spacing:inherit;color:inherit;margin:0}
 .faq summary::-webkit-details-marker{display:none}
 .faq summary i{flex:none;width:36px;height:36px;border-radius:50%;border:1.5px solid var(--silver2);position:relative;transition:.3s}
 .faq summary i::before,.faq summary i::after{content:"";position:absolute;left:50%;top:50%;width:13px;height:2px;background:var(--silver);transform:translate(-50%,-50%);transition:.3s}
@@ -319,7 +320,7 @@ form.cf .sendrow{display:flex;flex-wrap:wrap;align-items:center;gap:16px}
 footer.site{padding:70px 0 30px;border-top:1px solid var(--line);background:#0a0908}
 footer.site .cols{display:grid;grid-template-columns:1.5fr 1fr 1fr 1.2fr;gap:36px;padding-bottom:44px}
 footer.site .logo{width:210px;height:auto;margin-bottom:16px}
-footer.site h4{font:500 .75rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
+footer.site .fh{font:500 .75rem var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--gold);margin-bottom:16px}
 footer.site ul{list-style:none;display:grid;gap:10px}
 footer.site a{text-decoration:none;opacity:.8}footer.site a:hover{opacity:1;color:var(--gold2)}
 footer.site .about{max-width:24em;opacity:.7;font-size:.95rem}
