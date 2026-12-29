@@ -14,6 +14,7 @@ PHONE_DIGITS = '919330352283'
 # Insights is left out until it has articles (AS-01). To restore it, add ('insights.html', 'Insights') here,
 # add it to the footer list and empty HIDDEN.
 HIDDEN = {'insights.html'}
+SERVICE_PAGES = ('business-process-automation.html', 'ai-agents-for-small-business.html', 'ai-policy-for-companies.html')
 NAV = [('/', 'Home'), ('services.html', 'Services'), ('how-we-work.html', 'How we work'),
        ('about.html', 'About'), ('contact.html', 'Contact')]
 
@@ -69,6 +70,7 @@ def head(page, title, desc, extra=''):
 
 def header(page):
     cur = ' aria-current="page"'
+    if page in SERVICE_PAGES: page = 'services.html'
     links = ''.join('<a href="%s"%s>%s</a>' % (h, cur if h == ('/' if page == 'index.html' else page) else '', t) for h, t in NAV)
     return f'''<header class="top"><div class="wrap in">
   <a class="brand" href="/" aria-label="AccelSmith home"><img src="img/accelsmith-mark.webp" alt="" width="51" height="44"><span><b>AccelSmith</b><small>the tech forge</small></span></a>
@@ -141,9 +143,9 @@ def home():
   <canvas id="embers" aria-hidden="true"></canvas>
   <div class="wrap grid">
     <div>
-      <span class="pill mono rv"><i></i>AI and automation consulting</span>
-      <h1 class="rv d1">We automate the work that slows your team down. <span class="gtext">And train your people to run it.</span></h1>
-      <p class="lead rv d2">AccelSmith, based in Kolkata, helps growing businesses and large companies move repeated work onto simple, safe systems. Your own people are trained to run them, so you do not depend on us.</p>
+      <span class="pill mono rv"><i></i>Start with a free AI audit</span>
+      <h1 class="rv d1">AI and automation consulting for the work that slows your team down. <span class="gtext">We also train your people to run it.</span></h1>
+      <p class="lead rv d2">AccelSmith, based in Kolkata, provides AI and automation consulting to growing businesses and large companies. We move repeated work onto simple, safe systems and train your own people to run them, so you do not depend on us.</p>
       <div class="btns rv d3"><a class="btn" href="free-ai-audit.html">Book a free AI audit <span class="arr">→</span></a><a class="btn ghost" href="services.html">See our services</a></div>
       <p class="note rv d3">The audit is free. No demos or build work start before a signed statement of work (SoW) and NDA.</p>
     </div>
@@ -196,26 +198,131 @@ def services():
         '<h3>Areas we automate</h3><ul class="chips"><li>Sales</li><li>HR</li><li>Operations</li><li>Training</li></ul><h3>Examples of tasks</h3>' +
         ticks(['<b>Sales:</b> follow-ups, quote preparation, pipeline updates', '<b>HR:</b> onboarding steps, leave and document requests',
                '<b>Operations:</b> orders, approvals, status updates, reports', '<b>Training:</b> enrolment, reminders, materials, feedback']) +
-        '<p class="eg">Examples only. The audit decides what fits your business.</p>')
+        '<p class="eg">Examples only. The audit decides what fits your business.</p><p style="margin-top:18px"><a class="lnk" href="business-process-automation.html">More about business process automation →</a></p>')
     body += svc('agents', '02', 'AI agents for repeated tasks',
         'An AI agent takes on one task your team does again and again. Examples are sorting incoming requests, drafting replies for review and preparing a weekly report. People stay in charge of decisions and approvals.',
-        '<h3>A good fit when</h3>' + ticks(['The task repeats often', 'The steps are clear enough to write down', 'A person can check the result']))
+        '<h3>A good fit when</h3>' + ticks(['The task repeats often', 'The steps are clear enough to write down', 'A person can check the result']) +
+        '<p style="margin-top:18px"><a class="lnk" href="ai-agents-for-small-business.html">More about AI agents for small business →</a></p>')
     body += svc('build-vs-buy', '03', 'Build-versus-buy advice',
         'Before anything is built, we compare building your own system, buying a ready-made tool, and a mix of the two. You get a written recommendation with the reasons.',
         '<h3>What you receive</h3>' + ticks(['The options compared side by side', 'How each option fits your current tools and data', 'A recommendation and the main risks']))
     body += svc('governance', '04', 'AI governance and safe use',
         'Clear rules for how your people use AI: which tools are approved, what data may go in, and who reviews the output.',
         '<h3>What we put in place</h3>' + ticks(['A short AI-use policy', 'Data handling rules, by data sensitivity', 'Review and approval steps', 'Guidance for your staff']) +
-        '<p class="eg">We are not a law firm. Legal questions go to your own counsel.</p>')
+        '<p class="eg">We are not a law firm. Legal questions go to your own counsel.</p><p style="margin-top:18px"><a class="lnk" href="ai-policy-for-companies.html">More about AI policy for companies →</a></p>')
     body += svc('training', '05', 'Team training, so you are not dependent on us',
         'We train your key people and the staff who will maintain the systems. After handover, your team can run them, adjust them and fix them.',
-        '<h3>What we train</h3>' + ticks(['Key people, who decide how the systems are used', 'The staff who will maintain the systems', 'Handover notes for every system we build']))
+        '<h3>What we train</h3>' + ticks(['Key people, who decide how the systems are used', 'The staff who will maintain the systems', 'Handover notes for every system we build']) +
+        '<p style="margin-top:18px">For wider AI and professional training, see our training brand, <a class="lnk" href="https://accelpro.academy/" target="_blank" rel="noopener">AccelPro Academy →</a></p>')
     return head('services.html', 'AI Automation and AI Agent Services | AccelSmith',
                 'Business process automation, AI agents for repeated tasks, build-versus-buy advice, AI governance and safe use, and team training from AccelSmith.') + header('services.html') + \
         phead('Services', 'Five services. One aim: less manual work for your team.',
               'We automate the work, advise on how to do it safely, and train your people so the systems stay in your hands.') + \
         f'<section class="sec dark grain" style="padding-top:60px"><div class="wrap">{body}</div></section>\n' + \
         cta('Not sure where to start?', 'The free AI audit shows which of these services fit your business, and in what order.') + footer()
+
+# ------------------------------------------------------------------ SERVICE PAGES (AS-04)
+def ticks(items): return '<ul class="ticks">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
+
+def plain(items):  # no tick marks: used for what is not covered or not a good fit
+    return '<ul style="margin:0;padding-left:1.2em;display:grid;gap:10px">' + ''.join(f'<li>{i}</li>' for i in items) + '</ul>'
+
+def service_page(page, title, desc, h1, lead, blocks, steps_h, steps, faq, related, cta_h, cta_p):
+    """One service page: definition, who it suits, typical tasks, steps, FAQ, link to the free audit."""
+    sections = ''.join(f'''<div class="svc"><div class="l rv"><span class="n">{i:02d}</span><h2>{h}</h2><p>{p}</p></div><div class="r rv d1">{right}</div></div>
+''' for i, (h, p, right) in enumerate(blocks, 1))
+    flow = ''.join(f'''  <div class="fstep rv"><div class="num">{i}</div><div><h3 style="margin-bottom:8px">{h}</h3><p>{p}</p></div></div>
+''' for i, (h, p) in enumerate(steps, 1))
+    faqh = ''.join(f'<details><summary>{q}<i></i></summary><p>{a}</p></details>' for q, a in faq)
+    links = ' · '.join(f'<a class="lnk" href="{u}">{t}</a>' for u, t in related)
+    return head(page, title, desc) + header(page) + phead('Service', h1, lead) + f'''<section class="sec dark grain" style="padding-top:60px"><div class="wrap">{sections}</div></section>
+<section class="sec alt grain"><div class="wrap">
+  <div class="head rv"><span class="label">Steps</span><h2>{steps_h}</h2><p>The free AI audit is always the first step. <a class="lnk" href="how-we-work.html">Read the full process</a>.</p></div>
+  <div class="flow">
+{flow}  </div>
+  <div class="callout rv" style="margin-top:34px"><b>No demos or build work before a signed SoW and NDA.</b> SoW means statement of work. It sets out what we will do for you.</div>
+</div></section>
+<section class="sec dark grain"><div class="wrap faqcols">
+  <div class="rv"><span class="label">Questions</span><h2>Common questions</h2><p style="margin-top:22px">Related services: {links}</p></div>
+  <div class="faq rv d1">{faqh}</div>
+</div></section>
+''' + cta(cta_h, cta_p) + footer()
+
+def automation_page():
+    return service_page('business-process-automation.html',
+        'Business Process Automation Consulting | AccelSmith',
+        'Business process automation for sales, HR, operations and training: what it is, who it suits, typical tasks, the steps and common questions.',
+        'Business process automation, planned around how your team works.',
+        'Business process automation means using software to run the repeated steps of a process, so that people do only the parts that need judgement.',
+        [('Who it suits', 'It suits teams whose daily work still moves through email threads and spreadsheets, whatever the size of the company.',
+          '<h3>Signs that a process is ready</h3>' + ticks(['The same steps are repeated every day or every week', 'Details are copied by hand from one tool to another',
+            'Work waits because someone has to chase an approval', 'Nobody can see the status without asking'])),
+         ('Typical tasks', 'We work on four areas. The audit decides which one comes first.',
+          '<h3>By area</h3>' + ticks(['<b>Sales:</b> follow-ups, quote preparation, pipeline updates', '<b>HR:</b> onboarding steps, leave and document requests',
+            '<b>Operations:</b> orders, approvals, status updates, reports', '<b>Training:</b> enrolment, reminders, materials, feedback']) + '<p class="eg">Examples only.</p>'),
+         ('Build or buy', 'A new system is not always the answer. Before anything is built, we compare building your own, buying a ready-made tool, and a mix of the two.',
+          '<h3>What you receive</h3>' + ticks(['The options compared side by side', 'How each option fits your current tools and data', 'A written recommendation and the main risks']))],
+        'From one slow process to a working system',
+        [('Free AI audit', 'You describe your three most time-consuming processes and the tools you use today. We study your answers and report what we find.'),
+         ('Training', 'We train your key people and the staff who will maintain the workflows.'),
+         ('Proposal and build', 'We map the process and remove the steps a system can do. You get a technical proposal, then a commercial quote after sign-off. Then we build the workflow.'),
+         ('Run and hand over', 'The workflow runs on your own infrastructure, with separate staging and production environments. Your trained staff take it over.')],
+        [('Which process should we automate first?', 'Usually one that repeats often, follows clear steps and takes a lot of staff time. The free AI audit looks at your three most time-consuming processes and helps you choose.'),
+         ('Do we have to replace the tools we use now?', 'Not always. We look at your current tools first, and the recommendation says whether to build, buy or combine.'),
+         ('What does it cost?', 'The audit is free. For the build, you receive a commercial quote after you sign off the technical proposal.'),
+         ('Who looks after the workflow later?', 'Your own trained staff. You can add an optional support package if you want continued support from us.')],
+        [('ai-agents-for-small-business.html', 'AI agents for small business'), ('ai-policy-for-companies.html', 'AI policy for companies')],
+        'Find out which process to automate first', 'Tell us about the three processes that take most of your team’s time. We will review them in a free AI audit.')
+
+def agents_page():
+    return service_page('ai-agents-for-small-business.html',
+        'AI Agents for Small Business Tasks | AccelSmith',
+        'AI agents for small business office work, such as sorting requests, drafting replies and preparing reports. A person checks the result.',
+        'AI agents for small business office tasks.',
+        'AI agents for small business are software assistants that each take on one repeated office task, such as sorting requests or preparing a report, while a person checks the result.',
+        [('Who it suits', 'It suits small teams where the same few people handle the office work along with everything else.',
+          '<h3>A good fit when</h3>' + ticks(['The task repeats often', 'The steps are clear enough to write down', 'A person can check the result'])),
+         ('Typical tasks', 'These agents work inside your office. They are not chatbots that talk to your customers.',
+          '<h3>Examples</h3>' + ticks(['Sorting incoming requests and logging them', 'Drafting replies for a person to review and send', 'Preparing a weekly report',
+            'Updating a record when something changes', 'Sending an approval to the right person']) + '<p class="eg">Examples only. The audit decides what fits your business.</p>'),
+         ('What stays with people', 'An agent prepares the work. Your people stay in charge of decisions and approvals.',
+          '<h3>Not a good fit when</h3>' + plain(['The task is different every time', 'Nobody has time to check the result', 'A mistake could not be caught before it causes harm']))],
+        'One task first, then the next',
+        [('Free AI audit', 'You list the tasks your team repeats, the tools you use and how sensitive the data is. We tell you which tasks suit an agent and which do not.'),
+         ('Training', 'We show your team how to give an agent work, check its output and correct it.'),
+         ('Proposal and build', 'You get a technical proposal for the chosen task, then a commercial quote after sign-off. Then we build the agent and set the points where a person must approve.'),
+         ('Run and hand over', 'The agent runs on your own infrastructure. Changes are tried in a separate staging environment before they reach daily work.')],
+        [('Is an AI agent the same as a chatbot?', 'No. A chatbot answers people in a conversation. The agents described here do a task in the background and pass the result to your staff.'),
+         ('Will an agent send messages without asking us?', 'Your proposal sets out what needs approval. For replies, the agent writes a draft and a person reviews it.'),
+         ('Do we need a technical person on the team?', 'You need someone who will look after the agent. We train that person before handover.'),
+         ('What does it cost?', 'The audit is free. For the build, you receive a commercial quote after you sign off the technical proposal.')],
+        [('business-process-automation.html', 'Business process automation'), ('ai-policy-for-companies.html', 'AI policy for companies')],
+        'Find a task to hand over first', 'Tell us which tasks your team repeats most. We will tell you which ones suit an AI agent, in a free AI audit.')
+
+def policy_page():
+    return service_page('ai-policy-for-companies.html',
+        'AI Governance and AI Policy for Companies | AccelSmith',
+        'AI policy for companies: clear rules on which AI tools staff may use, what data may go in and who reviews the output. See what the work covers.',
+        'AI policy for companies whose people already use AI.',
+        'An AI policy for companies is a short set of rules that says which AI tools staff may use, what data may go into them, and who reviews the output.',
+        [('Who it suits', 'It suits companies where staff have started to use AI tools and no written rules exist yet, or where customers ask how you handle AI.',
+          '<h3>Questions it answers for your staff</h3>' + ticks(['Which AI tools am I allowed to use?', 'May I paste customer or staff data into them?',
+            'Who checks the output before it is used?', 'Whom do I ask when I am not sure?'])),
+         ('What the work covers', 'AI governance is how a company decides, checks and records its use of AI. The policy is the part your staff read.',
+          '<h3>What we put in place</h3>' + ticks(['A short AI-use policy', 'Data handling rules, by data sensitivity', 'Review and approval steps', 'Guidance for your staff'])),
+         ('What it does not cover', 'We write working rules for daily use. We are not a law firm.',
+          '<h3>For your own counsel</h3>' + plain(['Legal advice on data protection or other laws', 'Contract wording with your customers and suppliers', 'Sign-off that a policy meets a law or standard']))],
+        'From open questions to rules people follow',
+        [('Free AI audit', 'You tell us which tools your teams use and how sensitive your data is. We point out where rules are missing.'),
+         ('Training', 'We train the key people who will own the policy, so that they can explain it and keep it current.'),
+         ('Proposal and drafting', 'You get a proposal for the scope, then a commercial quote after sign-off. Then we draft the policy with the people who will use it.'),
+         ('Hand over', 'You receive the policy, the data rules, the review steps and the staff guidance. Your own people maintain them.')],
+        [('How is an AI policy different from AI governance?', 'The policy is the written set of rules. Governance is the wider practice around it: who decides, who checks and how changes are made.'),
+         ('We are a small company. Do we need a policy?', 'If your staff use AI tools with company or customer data, written rules help at any size. A short policy is often enough.'),
+         ('Does this make us legally compliant?', 'No policy can promise that on its own. We are not a law firm, so legal questions go to your own counsel.'),
+         ('Can you also build the systems that the policy covers?', 'Yes. We build automated workflows and AI agents, and the same data and review rules apply to them.')],
+        [('business-process-automation.html', 'Business process automation'), ('ai-agents-for-small-business.html', 'AI agents for small business')],
+        'See where your rules are missing', 'Tell us which AI tools your teams use and how sensitive your data is. We will review your answers in a free AI audit.')
 
 # ------------------------------------------------------------------ HOW WE WORK
 def how():
@@ -377,7 +484,8 @@ def terms():
     return doc('terms.html', 'Terms | AccelSmith', 'Terms for using the AccelSmith website.', 'Terms', b)
 
 os.makedirs(OUT, exist_ok=True)
-pages = {'index.html': home, 'services.html': services, 'how-we-work.html': how, 'free-ai-audit.html': audit,
+pages = {'index.html': home, 'services.html': services, **dict(zip(SERVICE_PAGES, (automation_page, agents_page, policy_page))),
+         'how-we-work.html': how, 'free-ai-audit.html': audit,
          'insights.html': insights, 'about.html': about, 'contact.html': contact, 'privacy.html': privacy, 'terms.html': terms}
 for n, fn in pages.items(): write(n, fn())
 
