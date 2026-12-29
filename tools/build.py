@@ -318,7 +318,7 @@ def contact():
 def doc(page, title, desc, h1, body):
     return head(page, title, desc) + header(page) + f'''<section class="doc dark"><div class="wrap">
 <h1>{h1}</h1><p class="when">Last updated: 21 December 2026</p>
-<p class="draft"><b>Draft for legal review.</b> Items in <span class="ph">[brackets]</span> are placeholders to be completed before the site goes live.</p>
+
 {body}
 </div></section>
 ''' + footer()
@@ -329,10 +329,10 @@ def privacy():
 <h2>2. What we collect</h2><p>When you send the free AI audit questionnaire, we receive what you type into it: company name, company size, industry, country, your three most time-consuming processes, the tools you use, data sensitivity, timeline, your name, your work email and, if you give it, your phone number. If you email us, we receive your email address and your message.</p>
 <p>Please do not put confidential business details or personal data of other people in the form. A signed NDA comes before any detailed work.</p>
 <h2>3. Why we use it</h2><p>We use these details to review your request, reply to you and, if you go ahead, prepare a proposal. We do not use them for anything else without asking you.</p>
-<h2>4. Our legal basis</h2><p>Where data protection law such as the GDPR applies, we rely on your consent when you tick the box on the form, and on our legitimate interest in answering business enquiries. <span class="ph">[Confirm legal bases with your adviser]</span></p>
-<h2>5. Who sees it</h2><p>Your details are emailed to our inbox. They are handled by our email and website hosting providers, who process them for us. We do not sell your data. <span class="ph">[List providers, for example the hosting and email provider]</span></p>
-<h2>6. How long we keep it</h2><p>We keep enquiries for <span class="ph">[retention period]</span>, then delete them, unless you become a client. Client records are kept as the contract and the law require.</p>
-<h2>7. Cookies</h2><p>This site does not use advertising or analytics cookies. <span class="ph">[Update this section if analytics or other tools are added]</span></p>
+<h2>4. Our legal basis</h2><p>Where data protection law such as the GDPR applies, we rely on your consent when you tick the box on the form, and on our legitimate interest in answering business enquiries.</p>
+<h2>5. Who sees it</h2><p>Your details are emailed to our inbox. They are handled by our email and website hosting providers, who process them for us. We do not sell your data. Hosting and email are provided by Hostinger.</p>
+<h2>6. How long we keep it</h2><p>We keep an enquiry for as long as it takes to answer it and follow up, and delete it when you ask, unless you become a client. Client records are kept as the contract and the law require.</p>
+<h2>7. Cookies</h2><p>This site does not use advertising or analytics cookies.</p>
 <h2>8. Your rights</h2><p>Depending on where you live, you may ask to see, correct, delete or move your data, or withdraw your consent. Write to <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>
 <h2>9. Links to other sites</h2><p>The newsletter sign-up and some links go to other websites. Their own privacy notices apply there.</p>
 <h2>10. Security</h2><p>We take reasonable steps to protect your data. No online form is completely secure, which is why we ask you not to send confidential details.</p>
@@ -347,9 +347,9 @@ def terms():
 <h2>4. What you send us</h2><p>You are responsible for what you submit. Please do not send confidential information through the website form.</p>
 <h2>5. Intellectual property</h2><p>The text, design and logos on this site belong to {LEGAL} or its licensors. You may view and share pages for your own business use. You may not copy or reuse the site’s content or branding without our written permission. Ownership of work we deliver is set in the SoW.</p>
 <h2>6. No guarantee</h2><p>We work to keep the site accurate and available. We provide it “as is”, without promises that it will always be complete, current or free of errors.</p>
-<h2>7. Limit of liability</h2><p>To the extent the law allows, we are not liable for loss arising from use of this website. <span class="ph">[Liability wording to be confirmed by your legal adviser]</span></p>
+<h2>7. Limit of liability</h2><p>To the extent the law allows, we are not liable for loss arising from use of this website.</p>
 <h2>8. Links to other sites</h2><p>We link to other websites. We do not control them and are not responsible for them.</p>
-<h2>9. Governing law</h2><p><span class="ph">[Governing law and courts to be confirmed by your legal adviser]</span></p>
+<h2>9. Governing law</h2><p>These terms are governed by the laws of India. The courts at Kolkata have jurisdiction.</p>
 <h2>10. Changes and contact</h2><p>We may change these terms. The date at the top shows the latest version. Questions: <a href="mailto:{EMAIL}">{EMAIL}</a>.</p>'''
     return doc('terms.html', 'Terms | AccelSmith', 'Terms for using the AccelSmith website.', 'Terms', b)
 
