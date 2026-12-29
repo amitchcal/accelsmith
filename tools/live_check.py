@@ -87,15 +87,15 @@ for n in [*TITLES, "insights.html"]:
         report("AccelSmith, based in Kolkata" in t, "ALL-06 based in Kolkata")
     if n == "contact.html":
         report("tel:+919330352283" in t and "wa.me/919330352283" in t and "390 S N Roy Road<br>Kolkata 700038" in t, "AS-02 phone, WhatsApp and address")
-# Repeat the home page the way a browser asks for it, because the CDN has several edge servers.
+# Repeat the home page request with compression on, because the CDN has several edge servers.
 import gzip
 seen = {}
 for i in range(30):
     c = http.client.HTTPSConnection(H, timeout=40)
-    c.request("GET", "/", headers={"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140.0 Safari/537.36", "Accept": "text/html,application/xhtml+xml,*/*;q=0.8", "Accept-Encoding": "gzip"})
+    c.request("GET", "/", headers={"User-Agent": UA, "Accept": "text/html,application/xhtml+xml,*/*;q=0.8", "Accept-Encoding": "gzip"})
     x = c.getresponse(); b = x.read(); b = gzip.decompress(b) if x.getheader("content-encoding") == "gzip" else b
     k = "new" if "AI and automation consulting for the work" in b.decode("utf-8", "replace") else f"not new, status {x.status}"; seen[k] = seen.get(k, 0) + 1
-report(set(seen) == {"new"}, "home page, 30 browser-style requests", str(seen))
+report(set(seen) == {"new"}, "home page, 30 compressed requests", str(seen))
 st, h, _ = get(S + "/img/share.png"); report(st == 200, "share image", f"{st} {h.get('content-type')}")
 st, h, t = get(S + "/free-ai-audit.html"); report('id="cf"' in t and "script.js" in t, "ALL-07 audit form on the page")
 report(get(S + "/contact.php")[0] == 405, "ALL-07 form handler is running (no message sent)")
