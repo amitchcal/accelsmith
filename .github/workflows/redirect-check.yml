@@ -1,0 +1,12 @@
+# Checks accelsmith.in: redirect and email records. Results show under Annotations.
+name: Check the .in redirect
+on:
+  push:
+    branches: [redirect-check]
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/redirect_check.py
