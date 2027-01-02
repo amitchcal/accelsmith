@@ -332,7 +332,7 @@ def how():
       ('Where do the systems run?', 'On your own infrastructure. Staging and production environments are kept separate.'),
       ('What happens after handover?', 'Your trained staff run the systems. You can add an optional support package if you want continued support from us.'),
     ]
-    faqh = ''.join(f'<details><summary>{q}<i></i></summary><p>{a}</p></details>' for q, a in faq)
+    faqh = ''.join(f'<details><summary><h3>{q}</h3><i></i></summary><p>{a}</p></details>' for q, a in faq)
     return head('how-we-work.html', 'How We Work: Audit, Training, Build, Handover | AccelSmith',
                 'Four steps: a free AI audit, training, a proposal and build, then handover on your own infrastructure. No demos or build work before a signed SoW and NDA.') + header('how-we-work.html') + \
         phead('How we work', 'Four steps, from audit to handover.', 'A clear order of work. Nothing is built until you sign off.') + f'''

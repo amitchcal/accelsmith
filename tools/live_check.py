@@ -75,6 +75,9 @@ for n in [*TITLES, "insights.html"]:
     if n in PHRASES:
         ph = PHRASES[n].lower(); where = [ph in x.lower() for x in (p.title, plain("<h1.*?>(.*?)</h1>", t), plain('<p class="lead.*?>(.*?)</p>', t))]
         report(all(where), "P-10 phrase in title, heading, first paragraph /" + n, PHRASES[n])
+    report(h.get("cache-control") == "no-cache", "browsers check for a newer page /" + n, str(h.get("cache-control")))
+    if n == "how-we-work.html":
+        report(t.count("<summary>") == 4 == len(re.findall(r"<summary><h3>.*?</h3>", t)), "A-04 FAQ questions are h3 /" + n)
     if n in PHRASES and n:
         q = t.count("<summary>"); report(q == 4 == len(re.findall(r"<summary><h3>.*?</h3>", t)), "A-04 FAQ questions are h3 /" + n, f"{q} questions")
         report("free-ai-audit.html" in t and not re.search(r"\d+\+? years", t), "links to the free audit, no years of experience /" + n)
