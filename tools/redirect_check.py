@@ -1,16 +1,17 @@
 #!/usr/bin/env python3
-"""Checks that accelsmith.in redirects to accelsmith.com and that its email records are in place. Read only."""
+"""Checks that accelsmith.in and accel-pro.in redirect to their main sites, and that the accelsmith.in email records are in place. Read only."""
 import http.client, json, socket, sys, urllib.request
 out, bad = [], 0
 def report(ok, item, detail=""):
     global bad; bad += not ok; out.append(f"{'PASS' if ok else 'FAIL'} | {item} | {detail}")
 for scheme in ("http", "https"):
-    for host in ("accelsmith.in", "www.accelsmith.in"):
+    for host, to in (("accelsmith.in", "https://accelsmith.com"), ("www.accelsmith.in", "https://accelsmith.com"),
+                     ("accel-pro.in", "https://accelpro.academy"), ("www.accel-pro.in", "https://accelpro.academy")):
         for path in ("/", "/contact.html"):
             try:
                 c = (http.client.HTTPSConnection if scheme == "https" else http.client.HTTPConnection)(host, timeout=30)
                 c.request("GET", path, headers={"User-Agent": "accelsmith-site-check"}); r = c.getresponse(); loc = r.getheader("location") or "-"
-                report(r.status == 301 and loc.startswith("https://accelsmith.com"), f"{scheme}://{host}{path}", f"{r.status} -> {loc}")
+                report(r.status == 301 and loc.rstrip("/") == to, f"{scheme}://{host}{path}", f"{r.status} -> {loc}")
             except Exception as e: report(False, f"{scheme}://{host}{path}", type(e).__name__ + " " + str(e)[:90])
 def dns(name, t):
     d = json.load(urllib.request.urlopen(f"https://dns.google/resolve?name={name}&type={t}", timeout=20)); return sorted(a["data"] for a in d.get("Answer", []))
